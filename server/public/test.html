@@ -10,7 +10,9 @@
     <p>This pretends to be a customer's website.</p>
 
     <!-- paste YOUR embed code here (copy it from the Widgets page) -->
-    <script src="http://localhost:5001/widget.js" data-widget-id="wdg_a81de528f6e3ce7f10bbd0fc35e557d3" async></script>
+    <!-- "/widget.js" (no domain) = load it from the SAME server that serves this page.
+         Works on localhost and on Render, and passes helmet's CSP "script-src 'self'". -->
+    <script src="/widget.js" data-widget-id="wdg_a81de528f6e3ce7f10bbd0fc35e557d3" async></script>
 </body>
 
 </html>

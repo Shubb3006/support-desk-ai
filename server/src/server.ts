@@ -47,7 +47,7 @@ const publicCors = cors({
 
 // Dashboard API: only our own admin dashboard
 const dashboardCors = cors({
-    origin: CLIENT_URL,
+    origin: [CLIENT_URL, "https//localhost:5173"],
 });
 
 const isPublicRoute = (path: string) =>
