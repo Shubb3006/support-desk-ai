@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# secrets — never commit
+.env
+.env.*
+
+# dependencies & builds
+node_modules/
+dist/
+
+# user uploads (customer files, not code)
+server/uploads/
