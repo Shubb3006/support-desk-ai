@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, getErrorMessage } from "../lib/api";
 import type { DocumentStatus, UploadedDocument } from "../types";
+import { DocumentsSkeleton } from "../components/Skeletons";
 
 
 interface DocumentResponse {
@@ -127,7 +128,7 @@ export default function DocumentsPage() {
     }, [])
 
     if (loading) {
-        return <p className="text-sm text-gray-500">Loading documents…</p>;
+        return <DocumentsSkeleton />;
     }
 
     if (error) {
@@ -139,7 +140,7 @@ export default function DocumentsPage() {
 
     return (
         <div>
-            <div className="mb-6">
+            <div className="mb-6 animate-fade-up">
                 <h1 className="text-2xl font-bold text-gray-900">Documents</h1>
                 <p className="mt-1 text-sm text-gray-500">
                     PDFs your support bot uses to answer customer questions.
@@ -147,7 +148,7 @@ export default function DocumentsPage() {
             </div>
 
             {/* ---- Upload area ---- */}
-            <div className="mb-6 rounded-xl border border-gray-200 bg-white p-5">
+            <div className="mb-6 animate-fade-up rounded-xl border border-gray-200 bg-white p-5 transition-shadow [animation-delay:100ms] hover:shadow-md">
                 <h2 className="font-semibold text-gray-900">Upload a PDF</h2>
                 <p className="mt-1 mb-4 text-sm text-gray-500">
                     PDF only, max 5 MB. Text-based PDFs work best (scanned images can't be read).
@@ -181,7 +182,7 @@ export default function DocumentsPage() {
             </div>
             {documents.length === 0 ? (
                 // ---- 3. Empty ----
-                <div className="rounded-xl border-2 border-dashed border-gray-300 bg-white p-10 text-center">
+                <div className="animate-fade-up rounded-xl border-2 border-dashed border-gray-300 bg-white p-10 text-center [animation-delay:200ms]">
                     <p className="font-medium text-gray-900">No documents yet</p>
                     <p className="mt-1 text-sm text-gray-500">
                         Upload a PDF (return policy, FAQ, shipping info…) to train your bot.
@@ -189,7 +190,7 @@ export default function DocumentsPage() {
                 </div>
             ) : (
                 // ---- 4. Table ----
-                <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+                <div className="animate-fade-up overflow-x-auto rounded-xl border border-gray-200 bg-white [animation-delay:200ms]">
                     <table className="w-full text-left text-sm">
                         <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                             <tr>
@@ -202,8 +203,12 @@ export default function DocumentsPage() {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
-                            {documents.map((doc) => (
-                                <tr key={doc._id}>
+                            {documents.map((doc, i) => (
+                                <tr
+                                    key={doc._id}
+                                    className="animate-pop-in transition-colors hover:bg-gray-50"
+                                    style={{ animationDelay: `${300 + Math.min(i, 10) * 50}ms` }}
+                                >
                                     <td className="max-w-[10rem] truncate px-4 py-3 font-medium text-gray-900 sm:max-w-xs" title={doc.originalName}>
                                         {doc.originalName}
                                     </td>

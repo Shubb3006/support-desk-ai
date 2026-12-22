@@ -3,6 +3,7 @@ import type { Widget } from "../types";
 import { api, getErrorMessage } from "../lib/api";
 import CreateWidgetModal from "../components/CreateWidgetModal";
 import CopyButton from "../components/CopyButton";
+import { WidgetsSkeleton } from "../components/Skeletons";
 
 interface WidgetsResponse {
     success: boolean,
@@ -75,7 +76,7 @@ export default function WidgetsPage() {
     }, []);
 
     if (loading) {
-        return <p className="text-sm text-gray-500">Loading widgets…</p>;
+        return <WidgetsSkeleton />;
     }
 
     if (error) {
@@ -88,7 +89,7 @@ export default function WidgetsPage() {
     return (
         <div>
             {/* page header: title on the left, main action on the right */}
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 pb-6">
+            <div className="flex animate-fade-up flex-wrap items-start justify-between gap-4 border-b border-gray-200 pb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900">Widgets</h1>
                     <p className="mt-1 text-sm text-gray-500">
@@ -133,7 +134,7 @@ export default function WidgetsPage() {
 
             <div className="mt-4">
                 {widgets.length === 0 ? (
-                    <div className="mt-4 flex flex-col items-center rounded-xl border-2 border-dashed border-gray-300 px-6 py-14 text-center">
+                    <div className="mt-4 flex animate-fade-up flex-col items-center rounded-xl border-2 border-dashed border-gray-300 px-6 py-14 text-center [animation-delay:150ms]">
                         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-2xl">
                             💬
                         </span>
@@ -153,8 +154,8 @@ export default function WidgetsPage() {
                     </div>
                 ) : (
                     <div className="grid gap-4 md:grid-cols-2">
-                        {widgets.map((w) => (
-                            <WidgetCard key={w.id} widget={w} onToggle={() => handleToggle(w)} onDelete={() => handleDelete(w)} />
+                        {widgets.map((w, i) => (
+                            <WidgetCard key={w.id} index={i} widget={w} onToggle={() => handleToggle(w)} onDelete={() => handleDelete(w)} />
                         ))}
                     </div>
                 )}
@@ -185,14 +186,15 @@ function getEmbedCode(widgetId: string) {
     return `<script src="${SCRIPT_URL}"\n  data-widget-id="${widgetId}" async></script>`;
 }
 
-function WidgetCard({ widget, onToggle, onDelete }: { widget: Widget; onToggle: () => void, onDelete: () => void }) {
+function WidgetCard({ widget, index, onToggle, onDelete }: { widget: Widget; index: number; onToggle: () => void, onDelete: () => void }) {
     const embedCode = getEmbedCode(widget.widgetId);
     const active = widget.isActive;
 
     return (
         <div
-            className={`flex flex-col overflow-hidden rounded-xl border bg-white shadow-sm transition hover:shadow-md ${active ? "border-gray-200" : "border-dashed border-gray-300"
+            className={`flex animate-fade-up flex-col overflow-hidden rounded-xl border bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg ${active ? "border-gray-200" : "border-dashed border-gray-300"
                 }`}
+            style={{ animationDelay: `${150 + Math.min(index, 8) * 80}ms` }}
         >
             {/* colour strip in the widget's brand colour (grey when off) */}
             <div

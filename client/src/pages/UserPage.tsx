@@ -3,6 +3,7 @@ import type { TeamMember } from "../types";
 import { api, getErrorMessage } from "../lib/api";
 import { useAppSelector } from "../store/hooks";
 import InputField from "../components/InputFields";
+import { TeamSkeleton } from "../components/Skeletons";
 
 // ── API response shapes (from user.controller.ts) ──
 // GET /users returns the raw Mongoose docs under "users", with _id
@@ -107,7 +108,7 @@ export default function UsersPage() {
         }
     };
 
-    if (loading) return <p className="text-sm text-gray-500">Loading team…</p>;
+    if (loading) return <TeamSkeleton />;
     if (error) return <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>;
 
     const agentCount = members.filter((m) => m.role === "agent").length;
@@ -115,7 +116,7 @@ export default function UsersPage() {
     return (
         <div className="max-w-5xl">
             {/* header */}
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 pb-6">
+            <div className="flex animate-fade-up flex-wrap items-start justify-between gap-4 border-b border-gray-200 pb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900">Team</h1>
                     <p className="mt-1 text-sm text-gray-500">
@@ -145,13 +146,13 @@ export default function UsersPage() {
                 </div>
             )}
 
-            <p className="mt-6 text-sm text-gray-500">
+            <p className="mt-6 animate-fade-up text-sm text-gray-500 [animation-delay:100ms]">
                 {members.length} {members.length === 1 ? "member" : "members"} · {agentCount}{" "}
                 {agentCount === 1 ? "agent" : "agents"}
             </p>
 
             {/* table */}
-            <div className="mt-3 overflow-x-auto rounded-xl border border-gray-200 bg-white">
+            <div className="mt-3 animate-fade-up overflow-x-auto rounded-xl border border-gray-200 bg-white [animation-delay:150ms]">
                 <table className="w-full text-left text-sm">
                     <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
                         <tr>
@@ -162,14 +163,18 @@ export default function UsersPage() {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
-                        {members.map((m) => {
+                        {members.map((m, i) => {
                             const isSelf = m.id === currentUserId;
                             // same rules as the server: edit agents or yourself, delete agents (not yourself)
                             const canEdit = m.role === "agent" || isSelf;
                             const canDelete = m.role === "agent" && !isSelf;
 
                             return (
-                                <tr key={m.id} className="hover:bg-gray-50">
+                                <tr
+                                    key={m.id}
+                                    className="animate-pop-in transition-colors hover:bg-gray-50"
+                                    style={{ animationDelay: `${250 + Math.min(i, 10) * 50}ms` }}
+                                >
                                     <td className="px-4 py-3">
                                         <div className="flex items-center gap-3">
                                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-700">
@@ -231,7 +236,7 @@ export default function UsersPage() {
             </div>
 
             {members.length <= 1 && (
-                <div className="mt-6 rounded-xl border-2 border-dashed border-gray-300 p-8 text-center">
+                <div className="mt-6 animate-fade-up rounded-xl border-2 border-dashed border-gray-300 p-8 text-center [animation-delay:250ms]">
                     <p className="font-medium text-gray-800">It's just you so far</p>
                     <p className="mt-1 text-sm text-gray-500">
                         Add support agents so they can read customer conversations.

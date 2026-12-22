@@ -7,6 +7,7 @@ import type {
 import { api, getErrorMessage } from "../lib/api";
 import { formatDateTime, timeAgo } from "../lib/time";
 import UnansweredQuestions from "../components/UnansweredQuestions";
+import { ChatSkeleton, ConversationListSkeleton } from "../components/Skeletons";
 
 type Tab = "all" | "unanswered";
 
@@ -89,13 +90,13 @@ export default function ConversationsPage() {
 
     return (
         <div>
-            <h1 className="text-2xl font-bold text-gray-900">Conversations</h1>
-            <p className="mt-1 text-sm text-gray-500">
+            <h1 className="animate-fade-up text-2xl font-bold text-gray-900">Conversations</h1>
+            <p className="mt-1 animate-fade-up text-sm text-gray-500 [animation-delay:60ms]">
                 What customers asked your chat widget{total > 0 && ` · ${total} total`}
             </p>
 
             {/* tabs */}
-            <div className="mt-5 flex gap-6 border-b border-gray-200" role="tablist">
+            <div className="mt-5 flex animate-fade-up gap-6 border-b border-gray-200 [animation-delay:120ms]" role="tablist">
                 <TabButton active={tab === "all"} onClick={() => setTab("all")}>
                     All conversations
                 </TabButton>
@@ -109,23 +110,27 @@ export default function ConversationsPage() {
             ) : error ? (
                 <p className="mt-6 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
             ) : !loading && conversations.length === 0 ? (
-                <div className="mt-6 rounded-xl border-2 border-dashed border-gray-300 p-10 text-center text-sm text-gray-500">
+                <div className="mt-6 animate-fade-up rounded-xl border-2 border-dashed border-gray-300 p-10 text-center text-sm text-gray-500 [animation-delay:200ms]">
                     No conversations yet. They'll appear here when customers chat with your widget.
                 </div>
             ) : (
-                <div className="mt-6 grid gap-4 lg:grid-cols-[340px_1fr]">
+                <div className="mt-6 grid animate-fade-up gap-4 [animation-delay:200ms] lg:grid-cols-[340px_1fr]">
                     {/* ───────── LEFT: list ───────── */}
                     {/* phones: show the list OR the open chat; desktop (lg): both side by side */}
                     <div className={`flex-col ${selectedId ? "hidden lg:flex" : "flex"}`}>
                         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
                             {loading ? (
-                                <p className="px-4 py-6 text-sm text-gray-500">Loading conversations…</p>
+                                <ConversationListSkeleton />
                             ) : (
                                 <ul className="max-h-[70vh] divide-y divide-gray-100 overflow-y-auto">
-                                    {conversations.map((c) => {
+                                    {conversations.map((c, i) => {
                                         const selected = c.id === selectedId;
                                         return (
-                                            <li key={c.id}>
+                                            <li
+                                                key={c.id}
+                                                className="animate-pop-in"
+                                                style={{ animationDelay: `${250 + Math.min(i, 10) * 40}ms` }}
+                                            >
                                                 <button
                                                     type="button"
                                                     onClick={() => selectConversation(c.id)}
@@ -266,8 +271,8 @@ function ChatPanel({ selectedId, detail, loading, error }: ChatPanelProps) {
     // 2. loading
     if (loading) {
         return (
-            <div className={`${shell} items-center justify-center`}>
-                <p className="text-sm text-gray-500">Loading chat…</p>
+            <div className={shell}>
+                <ChatSkeleton />
             </div>
         );
     }
@@ -309,7 +314,7 @@ function ChatPanel({ selectedId, detail, loading, error }: ChatPanelProps) {
                 {/* messages have no _id (server uses _id: false), and they are only
                     ever appended, never reordered — so the index is a safe key here */}
                 {detail.messages.map((m, i) => (
-                    <div key={i} className="space-y-2">
+                    <div key={i} className="animate-pop-in space-y-2" style={{ animationDelay: `${Math.min(i, 8) * 70}ms` }}>
                         {/* customer: right, blue */}
                         <div className="flex flex-col items-end">
                             <div className="max-w-[80%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-blue-600 px-3.5 py-2 text-sm text-white">

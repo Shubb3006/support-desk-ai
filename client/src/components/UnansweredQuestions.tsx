@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { UnansweredQuestion } from "../types";
 import { api, getErrorMessage } from "../lib/api";
 import { formatDateTime, timeAgo } from "../lib/time";
+import { UnansweredSkeleton } from "./Skeletons";
 
 interface UnansweredResponse {
     success: boolean;
@@ -40,7 +41,7 @@ export default function UnansweredQuestions() {
     return (
         <div className="mt-6">
             {/* explain WHY this list matters */}
-            <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+            <div className="flex animate-fade-up flex-wrap items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
                 <p className="text-sm text-amber-900">
                     <span className="font-semibold">Questions your bot couldn't answer.</span>{" "}
                     Upload documents that cover them, and the bot will answer them next time.
@@ -55,7 +56,7 @@ export default function UnansweredQuestions() {
 
             <div className="mt-4">
                 {loading ? (
-                    <p className="text-sm text-gray-500">Loading unanswered questions…</p>
+                    <UnansweredSkeleton />
                 ) : error ? (
                     <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
                 ) : items.length === 0 ? (
@@ -73,7 +74,11 @@ export default function UnansweredQuestions() {
 
                         <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white">
                             {items.map((q, i) => (
-                                <li key={q.question} className="flex items-center gap-4 px-4 py-3">
+                                <li
+                                    key={q.question}
+                                    className="flex animate-pop-in items-center gap-4 px-4 py-3 transition-colors hover:bg-amber-50/40"
+                                    style={{ animationDelay: `${150 + Math.min(i, 10) * 50}ms` }}
+                                >
                                     {/* rank */}
                                     <span className="w-6 shrink-0 text-right text-sm font-medium text-gray-400">
                                         {i + 1}

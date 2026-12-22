@@ -1,11 +1,13 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import DashboardLayout from "./layout/DashboardLayout";
 import LoginPage from "./pages/LoginPage";
+import LandingPage from "./pages/LandingPage";
 import RegisterPage from "./pages/RegisterPage";
 import DocumentsPage from "./pages/DocumentsPage";
 import WidgetsPage from "./pages/WidgetsPage";
 import ConversationsPage from "./pages/ConversationsPage";
 import UsersPage from "./pages/UserPage";
+import OverviewPage from "./pages/OverviewPage";
 import { useAppDispatch } from "./store/hooks";
 import { useEffect } from "react";
 import { fetchMe, logout } from "./store/authSlice";
@@ -35,6 +37,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         {/* Public pages: no sidebar */}
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
@@ -43,6 +46,7 @@ export default function App() {
           <Route element={<DashboardLayout />}>
             {/* admins only — agents are sent to /conversations */}
             <Route element={<RoleRoute allow={["admin"]} />}>
+              <Route path="/overview" element={<OverviewPage />} />
               <Route path="/documents" element={<DocumentsPage />} />
               <Route path="/widgets" element={<WidgetsPage />} />
               <Route path="/users" element={<UsersPage />} />
@@ -52,7 +56,7 @@ export default function App() {
             <Route path="/conversations" element={<ConversationsPage />} />
           </Route>
 
-          {/* "/" and any unknown URL → the right home page for this role */}
+          {/* any unknown URL → the right home page for this role */}
           <Route path="*" element={<HomeRedirect />} />
         </Route>
       </Routes>

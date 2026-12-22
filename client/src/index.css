@@ -1,1 +1,69 @@
 @import "tailwindcss";
+
+/* ─────────── Custom animations (used by the landing page) ───────────
+   In Tailwind v4, an `--animate-NAME` variable creates the `animate-NAME` class. */
+@theme {
+    --animate-fade-up: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-pop-in: pop-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-blob: blob 14s ease-in-out infinite;
+    --animate-gradient: gradient-x 6s ease infinite;
+    --animate-marquee: marquee 28s linear infinite;
+    --animate-float: float 4s ease-in-out infinite;
+    --animate-grow-up: grow-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    @keyframes fade-up {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: none; }
+    }
+    @keyframes pop-in {
+        from { opacity: 0; transform: translateY(8px) scale(0.96); }
+        to   { opacity: 1; transform: none; }
+    }
+    @keyframes blob {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        33%      { transform: translate(40px, -30px) scale(1.1); }
+        66%      { transform: translate(-30px, 20px) scale(0.92); }
+    }
+    @keyframes gradient-x {
+        0%, 100% { background-position: 0% 50%; }
+        50%      { background-position: 100% 50%; }
+    }
+    @keyframes marquee {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-50%); }
+    }
+    @keyframes grow-up {
+        from { transform: scaleY(0); }
+        to   { transform: scaleY(1); }
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50%      { transform: translateY(-8px); }
+    }
+}
+
+/* Scroll reveal: <Reveal> adds .is-visible when the element enters the screen */
+.reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* Accessibility: people who turn on "reduce motion" in their OS get no animations */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    .reveal { opacity: 1; transform: none; }
+    html { scroll-behavior: auto; }
+}

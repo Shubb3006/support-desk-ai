@@ -82,3 +82,31 @@ export type TeamMember = {
     role: User["role"];   // reuse the same union: "admin" | "agent" | "super_admin"
     createdAt?: string;   // the create/update responses don't include it
 };
+
+// ---------- Overview page: GET /api/v1/stats ----------
+// This is the CONTRACT between the dashboard and the server.
+// The server must return exactly this shape inside `data`.
+export type DailyCount = {
+    date: string;        // "2026-12-21" (YYYY-MM-DD, UTC)
+    total: number;       // messages that day
+    unanswered: number;  // of which the bot couldn't answer
+};
+
+export type OverviewStats = {
+    totals: {
+        conversations: number;
+        messages: number;
+        unansweredMessages: number;
+        documents: number;
+        processedDocuments: number;
+        widgets: number;
+        activeWidgets: number;
+    };
+    messagesPerDay: DailyCount[];  // exactly 14 entries, oldest first, days with no messages = 0
+    topUnanswered: { question: string; count: number }[]; // at most 5, most asked first
+};
+
+export type OverviewStatsResponse = {
+    success: boolean;
+    data: OverviewStats;
+};

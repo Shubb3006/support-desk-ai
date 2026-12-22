@@ -3,8 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { api, getErrorMessage } from "../lib/api";
 import InputField from "../components/InputFields";
+import AuthLayout, { AuthSubmitButton, Divider, FormAlert } from "../components/AuthLayout";
 import { useAppDispatch } from "../store/hooks";
 import { setCredentials } from "../store/authSlice";
+import { homePathFor } from "../lib/roles";
 
 // ---------- Types ----------
 
@@ -158,7 +160,8 @@ export default function LoginPage() {
                 })
             );
 
-            navigate("/documents");
+            // agents → /conversations, admins → /overview
+            navigate(homePathFor(res.data.data.user.role));
         } catch (err) {
             // 400 from zod: { errors: { email: ["..."] } } → show under the fields
             const serverErrors = axios.isAxiosError(err)
@@ -180,73 +183,65 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-            <div className="w-full max-w-sm rounded-xl bg-white p-6 sm:p-8 shadow">
-                <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
-                <p className="mt-1 mb-6 text-sm text-gray-500">
-                    Log in to your support dashboard
-                </p>
+        <AuthLayout
+            side="login"
+            title="Welcome back"
+            subtitle="Log in to your support dashboard."
+        >
+            {/* noValidate: use OUR error messages, not the browser's popups */}
+            <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
+                <InputField
+                    label="Company ID"
+                    name="companySlug"
+                    type="text"
+                    value={loginData.companySlug}
+                    placeholder="e.g. shoes-shop"
+                    autoComplete="organization"
+                    error={fieldErrors.companySlug}
+                    hint="The company ID you got when you signed up."
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                />
 
-                {/* noValidate: use OUR error messages, not the browser's popups */}
-                <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-                    <InputField
-                        label="Company"
-                        name="companySlug"
-                        type="text"
-                        value={loginData.companySlug}
-                        placeholder="e.g. shoes-shop"
-                        autoComplete="organization"
-                        error={fieldErrors.companySlug}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                    />
+                <InputField
+                    label="Email"
+                    name="email"
+                    type="email"
+                    value={loginData.email}
+                    placeholder="you@company.com"
+                    autoComplete="email"
+                    error={fieldErrors.email}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                />
 
-                    <InputField
-                        label="Email"
-                        name="email"
-                        type="email"
-                        value={loginData.email}
-                        placeholder="you@company.com"
-                        autoComplete="email"
-                        error={fieldErrors.email}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                    />
+                <InputField
+                    label="Password"
+                    name="password"
+                    type="password"
+                    value={loginData.password}
+                    placeholder="Your password"
+                    autoComplete="current-password"
+                    error={fieldErrors.password}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                />
 
-                    <InputField
-                        label="Password"
-                        name="password"
-                        type="password"
-                        value={loginData.password}
-                        placeholder="Your password"
-                        autoComplete="current-password"
-                        error={fieldErrors.password}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                    />
+                {generalError && <FormAlert>{generalError}</FormAlert>}
 
-                    {generalError && (
-                        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-                            {generalError}
-                        </p>
-                    )}
+                <AuthSubmitButton loading={loading} loadingText="Logging in…">
+                    Log in
+                </AuthSubmitButton>
+            </form>
 
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="rounded-md bg-blue-600 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        {loading ? "Logging in…" : "Log in"}
-                    </button>
-                </form>
+            <Divider>New to SupportDesk AI?</Divider>
 
-                <p className="mt-6 text-center text-sm text-gray-500">
-                    Don&apos;t have an account?{" "}
-                    <Link to="/register" className="font-medium text-blue-600 hover:underline">
-                        Register
-                    </Link>
-                </p>
-            </div>
-        </div>
+            <Link
+                to="/register"
+                className="block w-full rounded-lg border border-gray-300 py-2.5 text-center text-sm font-semibold text-gray-700 transition-all hover:-translate-y-0.5 hover:border-gray-400 hover:bg-gray-50"
+            >
+                Create a free account
+            </Link>
+        </AuthLayout>
     );
 }

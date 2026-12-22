@@ -278,6 +278,15 @@
         closeBtn.addEventListener("click", close);
         panel.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
 
+        // ── let the host page open the chat from its own button ──
+        // e.g. window.dispatchEvent(new CustomEvent("supportdesk:open", { detail: { widgetId: "wdg_…" } }))
+        // (no widgetId in detail = open every widget on the page)
+        window.addEventListener("supportdesk:open", function (e) {
+            if (!e.detail || !e.detail.widgetId || e.detail.widgetId === widgetId) open();
+        });
+        // tell the page we're drawn and ready
+        window.dispatchEvent(new CustomEvent("supportdesk:ready", { detail: { widgetId: widgetId } }));
+
         // ── sending a question ──
         var sending = false;
 

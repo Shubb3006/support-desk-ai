@@ -19,8 +19,11 @@ api.interceptors.response.use(
     (response) => response,
     (error) => {
         const isLoginRequest = error.config?.url?.includes("/auth/login");
+        // The startup check (fetchMe in App.tsx) handles its own 401: it just marks the user
+        // logged out, so an expired token doesn't throw visitors off the public landing page.
+        const isSessionCheck = error.config?.url?.includes("/auth/me");
 
-        if (error.response?.status === 401 && !isLoginRequest) {
+        if (error.response?.status === 401 && !isLoginRequest && !isSessionCheck) {
             localStorage.removeItem("token");
             window.location.href = "/login";
         }
